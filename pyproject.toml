@@ -1,3 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "riskmask"
+version = "2.0.0"
+description = "Segmentation masks with a guarantee on missed object pixels: conformal risk control that adapts to the image without labels"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Hessam Kaveh"}]
+requires-python = ">=3.9"
+dependencies = ["numpy", "opencv-python"]
+
+[project.optional-dependencies]
+models = ["torch>=2.2", "torchvision"]
+
+[project.scripts]
+riskmask = "riskmask.cli:main"
+
+[project.urls]
+Repository = "https://github.com/HessamKaveh/segmentation-risk-control"
+
+[tool.setuptools]
+packages = ["riskmask"]
+
+[tool.setuptools.package-data]
+riskmask = ["calibrations/*.json"]
+
 [tool.ruff]
 line-length = 120
 
@@ -6,5 +35,5 @@ select = ["E", "F"]
 ignore = ["E501", "E702", "E741"]  # research code style: `a; b` one-liners, short names like `l`
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]

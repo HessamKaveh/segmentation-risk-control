@@ -15,7 +15,7 @@ from torch.utils.data import Dataset
 
 import corruptions
 
-VOC = os.environ.get("VOC_DIR", os.path.expanduser("~/datasets/portfolio/voc"))
+VOC = os.environ.get("VOC_DIR", os.path.expanduser("~/datasets/voc"))
 PETS = os.environ.get("PETS_DIR", os.path.expanduser("~/datasets/portfolio/pets"))
 CLASSES = ["background", "aeroplane", "bicycle", "bird", "boat", "bottle", "bus", "car", "cat", "chair", "cow",
            "diningtable", "dog", "horse", "motorbike", "person", "pottedplant", "sheep", "sofa", "train", "tvmonitor"]
@@ -66,8 +66,8 @@ class VOCTrain(Dataset):
 class EvalSet(Dataset):
     """Full-resolution evaluation images (VOC val or Pets test), optionally corrupted (seeded per image)."""
 
-    def __init__(self, source="voc", corruption="clean", severity=0):
-        self.source, self.corruption, self.severity = source, corruption, severity
+    def __init__(self, source="voc", corruption="clean", severity=0, raw=False):
+        self.source, self.corruption, self.severity, self.raw = source, corruption, severity, raw
         if source == "voc":
             self.ids = voc_ids("val")
         else:
@@ -78,7 +78,12 @@ class EvalSet(Dataset):
 
     def label(self, i):
         if self.source == "voc":
-            return cv2.imread(os.path.join(VOC, "SegmentationClassAug", self.ids[i] + ".png"), cv2.IMREAD_GRAYSCALE)
+            f = os.path.join(VOC, "SegmentationClassAug", self.ids[i] + ".png")
+            if os.path.exists(f):
+                return cv2.imread(f, cv2.IMREAD_GRAYSCALE)
+            from PIL import Image     # val labels without SBD: the original VOC palette PNGs hold the same indices
+            return np.array(Image.open(os.path.join(VOC, "VOCdevkit", "VOC2012", "SegmentationClass",
+                                                    self.ids[i] + ".png")))
         t = cv2.imread(os.path.join(PETS, "annotations", "trimaps", self.ids[i] + ".png"), cv2.IMREAD_GRAYSCALE)
         cls = 8 if self.ids[i][0].isupper() else 12          # Oxford-IIIT Pet: capitalised breed = cat
         lab = np.full(t.shape, 255, np.uint8)
@@ -98,4 +103,5 @@ class EvalSet(Dataset):
         lab = self.label(i)
         if lab.shape != img.shape[:2]:
             lab = cv2.resize(lab, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_NEAREST)
-        return to_tensor(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)), torch.from_numpy(lab), i
+        x = to_tensor(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+        return (x, torch.from_numpy(lab), i, torch.from_numpy(img)) if self.raw else (x, torch.from_numpy(lab), i)

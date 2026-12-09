@@ -1,0 +1,25 @@
+{
+ "alpha": 0.1,
+ "guarantee": "mean",
+ "beta": 0.1,
+ "by": null,
+ "n_bins": 4,
+ "max_area": null,
+ "min_group": 30,
+ "bin_edges": {},
+ "k": {
+  "0": 302
+ },
+ "area": {
+  "0": 1.5850104093551636
+ },
+ "n_group": {
+  "0": 2148
+ },
+ "k_default": 302,
+ "thresholds": {
+  "0": 0.012832618025751074
+ },
+ "model": "lraspp",
+ "calibrated_on": "VOC 2012 val, clean"
+}

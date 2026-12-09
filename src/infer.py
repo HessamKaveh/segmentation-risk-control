@@ -8,7 +8,9 @@ model's probability for that class, p_c, over
 on a fixed grid of probability bin edges (log-spaced below 0.01, linear above). A threshold mask {p_c >= t} at any
 grid edge t then has an exactly known miss rate (false-negative rate) and false-positive area.
 
-    python src/infer.py            # -> cache/stats_{model}_{condition}.npz
+    python src/infer.py            # part 1 -> cache/stats_{model}_{condition}.npz
+    python src/infer.py --part 2   # part 2: VOC val, clean + 6 corruptions x 3 severities, with the label-free
+                                   # features of riskmask.stats -> cache/v2/stats_{model}_{condition}.npz
 """
 import argparse
 import os
@@ -21,6 +23,7 @@ from torch.utils.data import DataLoader
 import corruptions
 import data
 from model import build
+from riskmask.stats import KEYS, object_stats
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EDGES = np.unique(np.r_[0.0, np.geomspace(1e-6, 0.01, 300), np.linspace(0.01, 1.0, 700), 1.0 + 1e-9])
@@ -60,22 +63,45 @@ def run(model, ds, dev):
     return res
 
 
+@torch.no_grad()
+def run_v2(model, ds, dev):
+    recs, conf = [], np.zeros((21, 21), np.int64)
+    for x, lab, i, raw in DataLoader(ds, batch_size=1, num_workers=8):
+        x = x.to(dev).to(memory_format=torch.channels_last)
+        with torch.autocast("cuda", dtype=torch.float16):
+            logits = model(x).float()
+            logits = 0.5 * (logits + model(x.flip(3)).float().flip(3))
+        p = torch.softmax(logits, 1)[0].cpu().numpy()
+        lab = lab[0].numpy()
+        valid = lab != 255
+        conf += np.bincount(lab[valid].astype(np.int64) * 21 + p.argmax(0)[valid], minlength=441).reshape(21, 21)
+        recs += object_stats(p, lab, raw[0].numpy(), int(i))
+    res = {k: np.array([r[k] for r in recs]) for k in KEYS}
+    res["confusion"], res["edges"] = conf, EDGES
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="*", default=["deeplabv3", "lraspp"])
+    ap.add_argument("--part", type=int, default=1)
     a = ap.parse_args()
     dev = torch.device("cuda")
+    if a.part == 2:
+        os.makedirs(os.path.join(ROOT, "cache", "v2"), exist_ok=True)
     for m in a.models:
         net = build(m, pretrained=False).to(dev).to(memory_format=torch.channels_last)
         net.load_state_dict(torch.load(os.path.join(ROOT, "cache", f"{m}.pt"), map_location=dev))
         net.eval()
-        for cond in CONDITIONS:
+        conds = CONDITIONS if a.part == 1 else ["voc:clean:0"] + [f"voc:{c}:{s}" for c in corruptions.ALL
+                                                                  for s in (1, 2, 3)]
+        for cond in conds:
             src, c, s = cond.split(":")
             name = f"{src}_{c}" + (f"_s{s}" if c != "clean" else "")
-            f = os.path.join(ROOT, "cache", f"stats_{m}_{name}.npz")
+            f = os.path.join(ROOT, "cache", *(["v2"] if a.part == 2 else []), f"stats_{m}_{name}.npz")
             if os.path.exists(f):
                 continue
-            r = run(net, data.EvalSet(src, c, int(s)), dev)
+            r = (run if a.part == 1 else run_v2)(net, data.EvalSet(src, c, int(s), raw=a.part == 2), dev)
             np.savez_compressed(f, **r)
             cf = r["confusion"]
             iou = np.diag(cf) / (cf.sum(0) + cf.sum(1) - np.diag(cf) + 1e-9)

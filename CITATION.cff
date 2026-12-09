@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
-title: "Can a segmentation mask come with a guarantee?"
+title: "riskmask: can a segmentation mask come with a guarantee?"
 authors:
   - family-names: Kaveh
     given-names: Hessam
@@ -9,5 +9,5 @@ authors:
 repository-code: "https://github.com/HessamKaveh/segmentation-risk-control"
 license: MIT
 doi: 10.5281/zenodo.24465851
-version: 1.1.0
-date-released: "2026-11-23"
+version: 2.0.0
+date-released: "2026-12-09"

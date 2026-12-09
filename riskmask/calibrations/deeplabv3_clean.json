@@ -1,0 +1,25 @@
+{
+ "alpha": 0.1,
+ "guarantee": "mean",
+ "beta": 0.1,
+ "by": null,
+ "n_bins": 4,
+ "max_area": null,
+ "min_group": 30,
+ "bin_edges": {},
+ "k": {
+  "0": 318
+ },
+ "area": {
+  "0": 1.3496356010437012
+ },
+ "n_group": {
+  "0": 2148
+ },
+ "k_default": 318,
+ "thresholds": {
+  "0": 0.03549356223175966
+ },
+ "model": "deeplabv3",
+ "calibrated_on": "VOC 2012 val, clean"
+}

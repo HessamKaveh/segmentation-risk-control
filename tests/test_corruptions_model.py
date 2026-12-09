@@ -13,7 +13,7 @@ def img():
     return np.clip(base + rng.normal(0, 20, (64, 96, 3)), 0, 255).astype(np.uint8)
 
 
-@pytest.mark.parametrize("name", corruptions.CORRUPTIONS)
+@pytest.mark.parametrize("name", corruptions.ALL)
 @pytest.mark.parametrize("severity", [1, 2, 3])
 def test_corruption_shape_dtype_deterministic(img, name, severity):
     out = corruptions.apply(img, name, severity, seed=5)
@@ -21,7 +21,7 @@ def test_corruption_shape_dtype_deterministic(img, name, severity):
     np.testing.assert_array_equal(out, corruptions.apply(img, name, severity, seed=5))
 
 
-@pytest.mark.parametrize("name", ["gaussian_noise", "low_light", "jpeg"])
+@pytest.mark.parametrize("name", ["gaussian_noise", "low_light", "jpeg", "defocus_blur", "overexposure"])
 def test_corruption_severity_monotonic(img, name):
     err = [np.abs(corruptions.apply(img, name, s, seed=3).astype(float) - img).mean() for s in (1, 2, 3)]
     assert err[0] < err[1] < err[2]
