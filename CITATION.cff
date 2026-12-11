@@ -6,7 +6,7 @@ authors:
   - family-names: Kaveh
     given-names: Hessam
     affiliation: "Istituto Italiano di Tecnologia (IIT)"
-repository-code: "https://github.com/HessamKaveh/segmentation-risk-control"
+repository-code: "https://github.com/HessamKaveh/riskmask"
 license: MIT
 doi: 10.5281/zenodo.24465851
 version: 2.0.0

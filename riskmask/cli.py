@@ -14,7 +14,7 @@ from .control import RiskControl
 from .stats import ObjectStats
 
 CAL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "calibrations")
-WEIGHTS = "https://github.com/HessamKaveh/segmentation-risk-control/releases/download/v2.0.0/{}.pt"
+WEIGHTS = "https://github.com/HessamKaveh/riskmask/releases/download/v2.0.0/{}.pt"
 CLASSES = ["background", "aeroplane", "bicycle", "bird", "boat", "bottle", "bus", "car", "cat", "chair", "cow",
            "diningtable", "dog", "horse", "motorbike", "person", "pottedplant", "sheep", "sofa", "train", "tvmonitor"]
 

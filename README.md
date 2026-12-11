@@ -1,6 +1,6 @@
 # riskmask: can a segmentation mask come with a guarantee?
 
-[![CI](https://github.com/HessamKaveh/segmentation-risk-control/actions/workflows/ci.yml/badge.svg)](https://github.com/HessamKaveh/segmentation-risk-control/actions/workflows/ci.yml) ![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24465851.svg)](https://doi.org/10.5281/zenodo.24465851)
+[![CI](https://github.com/HessamKaveh/riskmask/actions/workflows/ci.yml/badge.svg)](https://github.com/HessamKaveh/riskmask/actions/workflows/ci.yml) ![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24465851.svg)](https://doi.org/10.5281/zenodo.24465851)
 
 A robot that grasps or avoids an object needs to know where the **whole** object is. A standard segmentation mask from a good network misses on average 28 % of each object's pixels, with no promise attached. **`riskmask`** chooses the mask threshold with conformal risk control, so that the share of missed object pixels stays below a target (10 % here) on new images. It can also give small and large objects their own threshold, and adapt to a degraded camera, using only what the network itself reports at test time.
 
@@ -9,8 +9,8 @@ The repository contains the package and two studies on PASCAL VOC with two netwo
 ## Quickstart
 
 ```bash
-pip install "riskmask @ git+https://github.com/HessamKaveh/segmentation-risk-control"           # numpy + OpenCV only
-pip install "riskmask[models] @ git+https://github.com/HessamKaveh/segmentation-risk-control"   # + the two trained VOC models
+pip install "riskmask @ git+https://github.com/HessamKaveh/riskmask"           # numpy + OpenCV only
+pip install "riskmask[models] @ git+https://github.com/HessamKaveh/riskmask"   # + the two trained VOC models
 riskmask demo photo.jpg                      # downloads DeepLabV3 (160 MB) from the release, writes riskmask_demo.png
 ```
 
@@ -263,7 +263,7 @@ If you use this code, please cite it (metadata in [`CITATION.cff`](CITATION.cff)
   year    = {2026},
   version = {2.0.0},
   doi     = {10.5281/zenodo.24465851},
-  url     = {https://github.com/HessamKaveh/segmentation-risk-control},
+  url     = {https://github.com/HessamKaveh/riskmask},
   license = {MIT}
 }
 ```

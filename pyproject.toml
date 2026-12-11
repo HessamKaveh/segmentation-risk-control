@@ -19,7 +19,7 @@ models = ["torch>=2.2", "torchvision"]
 riskmask = "riskmask.cli:main"
 
 [project.urls]
-Repository = "https://github.com/HessamKaveh/segmentation-risk-control"
+Repository = "https://github.com/HessamKaveh/riskmask"
 
 [tool.setuptools]
 packages = ["riskmask"]
